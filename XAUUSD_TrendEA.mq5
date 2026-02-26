@@ -310,9 +310,9 @@ void UpdateStats()
    gStats.todayUnrealized = 0;
    if(PositionSelect(InpSymbol))
    {
+      // POSITION_COMMISSION 在部分终端版本中已弃用，这里用浮动盈亏+隔夜利息作为日内未实现收益近似
       gStats.todayUnrealized = PositionGetDouble(POSITION_PROFIT)
-                             + PositionGetDouble(POSITION_SWAP)
-                             + PositionGetDouble(POSITION_COMMISSION);
+                             + PositionGetDouble(POSITION_SWAP);
    }
 
    double total = gStats.todayRealized + gStats.todayUnrealized;
@@ -920,7 +920,8 @@ bool PositionIdStillOpen(long posId)
    int total = PositionsTotal();
    for(int i = 0; i < total; i++)
    {
-      if(!PositionSelectByIndex(i))
+      ulong ticket = PositionGetTicket(i);
+      if(ticket == 0 || !PositionSelectByTicket(ticket))
          continue;
       if(PositionGetString(POSITION_SYMBOL) != InpSymbol)
          continue;
